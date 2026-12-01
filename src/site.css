@@ -101,3 +101,4 @@ body[data-direction="3"] .intro{top:70px}
  .stacked-rail-footer{margin:56px 0 0;padding:32px 0;border-top:1px solid #e2e8f0}
  .stacked-rail-footer .rail-meta{position:static;width:auto;margin-top:0}
 }
+.bio a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .2s}.bio a:hover{color:var(--ink)}

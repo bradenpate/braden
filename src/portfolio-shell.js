@@ -1,40 +1,65 @@
 (() => {
-  const railMarkup=({root='./',active='work',home=false}={})=>{
-    const workHref=home?'#work':`${root}index.html`;
-    const brandTitle='I’m Braden, a designer with 15+ years of crafting brands, campaigns, and products.';
-    return `<div class="intro-copy"><div class="rail-brand"><a class="identity" href="${root}index.html" aria-label="Braden Pate homepage"><img src="${root}images/bradenpate.svg" alt="Braden Pate illustrated portrait" width="46" height="46"></a><nav aria-label="Main navigation"><a href="${workHref}" ${active==='work'?'aria-current="page"':''}>Work</a><a href="${root}about.html" ${active==='about'?'aria-current="page"':''}>About</a></nav></div><div class="rail-summary">${home?`<h1 id="intro-title">${brandTitle}</h1>`:`<p class="rail-title">${brandTitle}</p>`} <p class="bio" ${home?'id="intro-bio"':''}>Based in Boston. Previously at <a href="https://www.efultimatebreak.com">EF</a>, <a href="https://www.mendix.com">Siemens</a>, and <a href="https://www.coveo.com">Coveo</a>. Looking for senior and principal design roles.</p></div><div class="rail-contact"><a href="mailto:braden@bradenpate.com">Say hello</a></div><div class="rail-meta"><nav class="rail-socials" aria-label="Social profiles"><a href="https://www.linkedin.com/in/braden-pate-90ab6257/">LinkedIn</a><a href="https://x.com/bpdesgn">X</a></nav><p class="rail-copyright">Site content © Braden Pate<br>All rights reserved</p></div></div>`;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Muted preview videos (homepage tiles and case study loops) play only while on screen.
+  const videos = [...document.querySelectorAll('video[data-motion-preview], video.tile-media')];
+  if (videos.length) {
+    const observer = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting && !reduced.matches) e.target.play().catch(() => {});
+      else e.target.pause();
+    }), { threshold: .1 });
+    videos.forEach(v => observer.observe(v));
+    reduced.addEventListener('change', () => videos.forEach(v => { if (reduced.matches) v.pause(); }));
+  }
+
+  // "View larger" on case study images: opens the full, uncropped image.
+  const images = [...document.querySelectorAll('.case-gallery figure img')];
+  if (!images.length || typeof HTMLDialogElement === 'undefined') return;
+
+  const icon = (d, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'zoom-dialog';
+  dialog.setAttribute('aria-label', 'Larger image');
+  dialog.innerHTML = `<img alt="">
+    <button type="button" class="zoom-close">${icon('M3 3l10 10M13 3L3 13', 14)}Close</button>
+    <button type="button" class="zoom-step zoom-prev" aria-label="Previous image">${icon('M10 3L5 8l5 5')}</button>
+    <button type="button" class="zoom-step zoom-next" aria-label="Next image">${icon('M6 3l5 5-5 5')}</button>`;
+  document.body.append(dialog);
+  const big = dialog.querySelector('img');
+  let index = 0;
+  let opener = null;
+
+  const show = i => {
+    index = (i + images.length) % images.length;
+    const src = images[index].currentSrc || images[index].src;
+    big.src = src;
+    big.alt = images[index].alt;
   };
-  window.PortfolioShell={railMarkup};
-  const rail=document.querySelector('[data-portfolio-rail]');
-  if(rail){
-    const root=document.body.dataset.root||'./';
-    if(!rail.children.length)rail.innerHTML=railMarkup({root,active:document.body.dataset.active,home:rail.dataset.home==='true'});
-    const home=rail.dataset.home==='true';
-    if(home||document.body.classList.contains('content-page')){
-      const copy=rail.querySelector('.intro-copy');
-      const details=[...copy.querySelectorAll(home?'.rail-meta':'.rail-summary,.rail-contact,.rail-meta')];
-      const footer=document.createElement('aside');
-      footer.className='stacked-rail-footer';
-      footer.setAttribute('aria-label',home?'Social links and copyright':'About Braden Pate');
-      footer.hidden=true;
-      rail.parentElement.append(footer);
-      const stacked=matchMedia('(max-width:700px)');
-      const arrangeDetails=()=>{
-        details.forEach(detail=>(stacked.matches?footer:copy).append(detail));
-        footer.hidden=!stacked.matches;
-        if(!home)rail.setAttribute('aria-label',stacked.matches?'Site navigation':'About Braden Pate');
-      };
-      arrangeDetails();
-      stacked.addEventListener('change',arrangeDetails);
-    }
-  }
-  const videos=[...document.querySelectorAll('[data-motion-preview]')];
-  if(videos.length){
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
-      if(e.isIntersecting&&!reduced.matches)e.target.play().catch(()=>{});else e.target.pause();
-    }),{threshold:.1});
-    videos.forEach(v=>observer.observe(v));
-    reduced.addEventListener('change',()=>videos.forEach(v=>{if(reduced.matches)v.pause()}));
-  }
+  const open = (i, button) => {
+    opener = button;
+    show(i);
+    dialog.showModal();
+    dialog.querySelector('.zoom-close').focus();
+  };
+
+  images.forEach((image, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'zoom-btn';
+    button.setAttribute('aria-label', `View larger: ${image.alt}`);
+    button.innerHTML = `${icon('M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9')}View larger`;
+    button.addEventListener('click', () => open(i, button));
+    image.closest('figure').append(button);
+  });
+
+  dialog.querySelector('.zoom-close').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.zoom-prev').addEventListener('click', () => show(index - 1));
+  dialog.querySelector('.zoom-next').addEventListener('click', () => show(index + 1));
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
+  });
+  dialog.addEventListener('close', () => { big.removeAttribute('src'); if (opener) opener.focus(); });
+  if (images.length < 2) dialog.querySelectorAll('.zoom-step').forEach(b => b.hidden = true);
 })();

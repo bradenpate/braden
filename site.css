@@ -70,7 +70,7 @@ a.tile:hover .tile-media{transform:scale(1.025)}
 /* Centered reading column: case studies and About */
 .page-content{max-width:var(--column);margin:88px auto 0;padding:0 var(--gutter);box-sizing:content-box;min-width:0}
 .page-heading{display:flex;flex-direction:column;gap:16px;margin:0 0 56px}
-.page-heading .client-mark{width:56px;max-height:40px;object-fit:contain;object-position:left;margin-bottom:8px}
+.page-heading .client-mark{display:none}
 .page-content .page-heading h1{margin:0;font-size:clamp(34px,3.4vw,44px);font-weight:800;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
 .page-kind{margin:-8px 0 0;font-size:17px;color:var(--muted)}
 .page-lead{margin:0;font-size:20px;line-height:1.6;color:var(--body);text-wrap:pretty}
@@ -144,3 +144,8 @@ a.tile:hover .tile-media{transform:scale(1.025)}
   html{scroll-behavior:auto}
   a.tile .tile-media,.zoom-btn{transition:none}
 }
+
+/* Case study section with its text beside one image */
+.case-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:center}
+.case-side .case-side-text > p{margin:0;font-size:18px;line-height:1.6;color:var(--body)}
+@media(max-width:700px){.case-side{grid-template-columns:1fr;gap:24px}}

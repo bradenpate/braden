@@ -59,7 +59,6 @@ body.content-page .site-footer{max-width:var(--column)}
 .tile-label-dark{background:var(--ink);color:#fff}
 .tile .tile-label{opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease}
 .tile:hover .tile-label,.tile:focus-visible .tile-label{opacity:1;transform:none}
-@media (hover: none){.tile .tile-label{opacity:1;transform:none}}
 a.tile .tile-media{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 a.tile:hover .tile-media{transform:scale(1.025)}
 .tile-intro{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:28px;background:#fff;border:1px solid var(--line);min-height:100%}

@@ -52,8 +52,8 @@
     { key: 'dogTop', label: 'Collar', dog: true, color: 'shirt' }
   ];
   // The default is the avatar already on the site: ink lines, gray brows. Any pick in the dresser switches
-  // to color (yellow brows, blue eyes). The ring is always black. Start over goes back to ink. The backdrop follows the site's
-  // light/dark theme: white by day, the site's dark navy at night.
+  // to color (yellow brows, blue eyes). The ring is always black. Start over goes back to ink. The backdrop is
+  // always white, in light and dark mode.
   const DEFAULT = { who: 'braden', acc: 'none', top: 'collar', ink: true,
     tint: '#0094FF', shirt: '#FF7700' };
   const KEY = 'bp-avatar';
@@ -95,7 +95,7 @@
         (s.top === 'crew' ? PARTS.crew : PARTS.collar) +
         (a === 'phones' ? PARTS.cups + PARTS.band : '');
     }
-    const bg = document.documentElement.dataset.theme === 'dark' ? '#0b1120' : '#fff';
+    const bg = '#fff';
     // Thumbnails drop the backdrop and ring and crop to the part that changes.
     return fill(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${thumb || '0 0 262 262'}" fill="none" aria-hidden="true" focusable="false">` +
       `<defs><clipPath id="clip0_{U}"><rect ${CIRCLE} fill="#fff"/></clipPath>${defs}</defs>` +
@@ -177,9 +177,6 @@
     favicon.href = 'data:image/svg+xml,' + encodeURIComponent(render(state));
   }
   wear();
-  // Re-dress when the theme flips, so the backdrop keeps up.
-  new MutationObserver(() => { wear(); if (dialog?.open) sync(); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // The dresser: a little character-creator screen. You stand in the middle; the arrows cycle whatever tab
   // is open; the tray along the bottom holds the items themselves, not whole faces.

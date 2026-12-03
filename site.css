@@ -49,7 +49,6 @@ img,video{display:block;max-width:100%}
 .site-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);transition:color .2s}
 .site-links a:hover,.site-links a[aria-current]{color:var(--ink)}
 .site-links a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.site-links .site-hello{color:var(--ink);font-weight:400;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 
 /* Footer */
 .site-footer{max-width:var(--page);margin:0 auto;padding:48px var(--gutter) 100px;box-sizing:content-box;font-size:13px;color:var(--muted)}
@@ -169,7 +168,9 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 .about-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:0}
 .about-links a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:400;color:var(--muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;transition:color .2s}
 .about-links a:hover{color:var(--ink)}
-.about-links .say-hello{color:var(--ink);font-weight:400;text-decoration-thickness:2px}
+/* Say hello is the main call to action here: a solid ink button beside the plain links */
+.about-links .say-hello{gap:10px;padding:0 20px;background:var(--ink);color:var(--on-ink);text-decoration:none;transition:opacity .2s}
+.about-links .say-hello:hover{color:var(--on-ink);opacity:.85}
 .tile-contain .tile-media{object-fit:contain;padding:6%;box-sizing:border-box}
 
 /* Light/dark toggle: one quiet square button in the top bar's line style. The sun's rays draw in and

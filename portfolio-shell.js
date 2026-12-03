@@ -58,3 +58,14 @@
   }));
   system.addEventListener('change', e => { if (!saved()) apply(e.matches ? 'dark' : 'light', true); });
 })();
+
+// Dress me up: the header avatar opens a little dresser (dress-up.js, loaded here so every page gets it).
+(() => {
+  const shell = document.querySelector('script[src*="portfolio-shell.js"]');
+  if (!shell || !document.querySelector('.site-home img')) return;
+  const src = new URL(shell.src);
+  src.pathname = src.pathname.replace(/portfolio-shell\.js$/, 'dress-up.js');
+  const s = document.createElement('script');
+  s.src = src.href;
+  document.head.append(s);
+})();

@@ -12,3 +12,49 @@
     reduced.addEventListener('change', () => videos.forEach(v => { if (reduced.matches) v.pause(); }));
   }
 })();
+
+// Lightbox for Looseleaf pieces: full image and a one-line caption, no next/previous.
+(() => {
+  const box = document.querySelector('dialog.lightbox');
+  if (!box || !box.showModal) return;
+  const img = box.querySelector('img');
+  const title = box.querySelector('figcaption strong');
+  const caption = box.querySelector('figcaption span');
+  document.querySelectorAll('.tile-piece').forEach(tile => tile.addEventListener('click', () => {
+    img.src = tile.dataset.full;
+    img.alt = tile.dataset.alt || '';
+    title.textContent = tile.dataset.title;
+    caption.textContent = tile.dataset.caption || '';
+    box.setAttribute('aria-label', tile.dataset.title);
+    box.showModal();
+  }));
+  box.querySelector('.lightbox-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box || e.target.tagName === 'FIGURE') box.close(); });
+})();
+
+// Light/dark toggle. The inline script in <head> sets data-theme before paint (saved choice, else the system setting);
+// this wires up the switch, saves a choice once someone makes one, and follows the system until they do.
+(() => {
+  const root = document.documentElement;
+  const toggles = [...document.querySelectorAll('.theme-toggle')];
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+  const sync = () => toggles.forEach(b => b.setAttribute('aria-pressed', root.dataset.theme === 'dark'));
+  const apply = (theme, fade) => {
+    if (fade && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('theme-fading');
+      clearTimeout(apply.t);
+      apply.t = setTimeout(() => root.classList.remove('theme-fading'), 450);
+    }
+    root.dataset.theme = theme;
+    sync();
+  };
+  if (!root.dataset.theme) root.dataset.theme = saved() || (system.matches ? 'dark' : 'light');
+  sync();
+  toggles.forEach(b => b.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', next); } catch {}
+    apply(next, true);
+  }));
+  system.addEventListener('change', e => { if (!saved()) apply(e.matches ? 'dark' : 'light', true); });
+})();

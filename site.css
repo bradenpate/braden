@@ -192,8 +192,8 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 
 /* Light/dark toggle: one quiet square button in the top bar's line style. The sun's rays draw in and
    it swells into a moon as a shadow disc slides across it. Monochrome, so it sits with the type. */
-.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;transition:color .2s ease,border-color .2s ease}
-.theme-toggle:hover{color:var(--ink);border-color:var(--muted)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;transition:color .2s ease}
+.theme-toggle:hover{color:var(--ink)}
 .theme-icon{display:block;width:20px;height:20px;overflow:visible}
 .theme-icon *{transform-box:view-box;transform-origin:12px 12px;transition:transform .6s cubic-bezier(.65,0,.25,1),opacity .35s ease}
 .theme-disc{transform:scale(1)}

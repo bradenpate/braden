@@ -53,7 +53,7 @@
   ];
   // The default is the avatar already on the site: ink lines, gray brows. Any pick in the dresser switches
   // to color (yellow brows, blue eyes). The ring is always black. Start over goes back to ink. The backdrop follows the site's
-  // light/dark theme: white by day, black at night.
+  // light/dark theme: white by day, the site's dark navy at night.
   const DEFAULT = { who: 'braden', acc: 'none', top: 'collar', ink: true,
     tint: '#0094FF', shirt: '#FF7700' };
   const KEY = 'bp-avatar';
@@ -95,7 +95,7 @@
         (s.top === 'crew' ? PARTS.crew : PARTS.collar) +
         (a === 'phones' ? PARTS.cups + PARTS.band : '');
     }
-    const bg = document.documentElement.dataset.theme === 'dark' ? '#000' : '#fff';
+    const bg = document.documentElement.dataset.theme === 'dark' ? '#0b1120' : '#fff';
     // Thumbnails drop the backdrop and ring and crop to the part that changes.
     return fill(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${thumb || '0 0 262 262'}" fill="none" aria-hidden="true" focusable="false">` +
       `<defs><clipPath id="clip0_{U}"><rect ${CIRCLE} fill="#fff"/></clipPath>${defs}</defs>` +

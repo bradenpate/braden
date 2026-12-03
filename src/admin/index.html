@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Site editor | Braden Pate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:13px/1.5 "DM Mono",ui-monospace,monospace;color:#0f172a;background:#f4f4f2}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:inherit}
+  [hidden]{display:none!important}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border:1px solid #0f172a;background:#fff;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:#f1f1ee}
+  .btn-primary{background:#0f172a;color:#fff}
+  .btn-primary:hover{background:#1e293b}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0094FF;outline-offset:2px}
+  label{display:block;margin:0 0 4px;color:#64748b}
+  input[type=text],input[type=password],textarea,select{width:100%;padding:8px 10px;border:1px solid #cbd5e1;background:#fff;border-radius:0}
+  textarea{resize:vertical;min-height:72px}
+
+  /* Sign in */
+  .signin{max-width:460px;margin:12vh auto;padding:32px;background:#fff;border:1px solid #0f172a}
+  .signin h1{margin:0 0 8px;font-size:20px;font-weight:500}
+  .signin p{margin:0 0 16px;color:#475569}
+  .signin ol{margin:0 0 20px;padding-left:20px;color:#475569}
+  .signin li{margin-bottom:4px}
+  .signin .row{margin-bottom:14px}
+  .check{display:flex;align-items:center;gap:8px;color:#475569}
+  .check input{margin:0}
+  .error{margin:12px 0 0;color:#b91c1c}
+
+  /* Editor */
+  .app{display:grid;grid-template-columns:1fr 320px;grid-template-rows:52px 1fr;height:100vh}
+  .bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 12px;background:#fff;border-bottom:1px solid #0f172a}
+  .bar h1{margin:0 8px 0 4px;font-size:14px;font-weight:500;white-space:nowrap}
+  .bar select{width:auto;min-width:220px;height:34px;padding:0 8px}
+  .bar .spacer{flex:1}
+  .seg{display:inline-flex;border:1px solid #0f172a}
+  .seg button{height:32px;padding:0 10px;border:0;background:#fff;cursor:pointer}
+  .seg button[aria-pressed=true]{background:#0f172a;color:#fff}
+  .stage{position:relative;overflow:auto;background:#e7e7e3;display:flex;justify-content:center}
+  .stage iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+  .stage.mobile{padding:16px 0}
+  .stage.mobile iframe{width:390px;height:calc(100% - 0px);box-shadow:0 0 0 1px #0f172a}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;color:#64748b;background:#e7e7e3}
+  .side{overflow:auto;padding:16px;background:#fff;border-left:1px solid #0f172a}
+  .side section{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid #e2e8f0}
+  .side h2{margin:0 0 10px;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+  .side .row{margin-bottom:12px}
+  .hint{margin:0;color:#64748b}
+  .changes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .status{margin:10px 0 0;color:#475569;word-break:break-word}
+  .status.ok{color:#15803d}
+  .status.err{color:#b91c1c}
+  .count{font-weight:500}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#64748b}
+  .linkish{padding:0;border:0;background:none;text-decoration:underline;cursor:pointer;color:#64748b}
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+    .bar{flex-wrap:wrap;padding:8px 12px}
+    .bar select{min-width:0;flex:1}
+    .side{max-height:42vh;border-left:0;border-top:1px solid #0f172a}
+  }
+</style>
+</head>
+<body>
+
+<form class="signin" id="signin" hidden>
+  <h1>Site editor</h1>
+  <p>Sign in with a GitHub access token that can write to <strong>bradenpate/braden</strong>. Edits are saved as commits to the live site.</p>
+  <ol>
+    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a></li>
+    <li>Repository access: <em>Only select repositories</em> → braden</li>
+    <li>Permissions → Contents: <em>Read and write</em></li>
+  </ol>
+  <div class="row"><label for="token">Access token</label><input id="token" type="password" autocomplete="current-password" required spellcheck="false"></div>
+  <div class="row"><label class="check"><input id="remember" type="checkbox"> Keep me signed in on this device</label></div>
+  <button class="btn btn-primary" type="submit">Sign in</button>
+  <p class="error" id="signin-error" role="alert" hidden></p>
+</form>
+
+<div class="app" id="app" hidden>
+  <header class="bar">
+    <h1>Site editor</h1>
+    <select id="page" aria-label="Page"></select>
+    <div class="seg" role="group" aria-label="Preview size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="mobile" aria-pressed="false">Phone</button>
+    </div>
+    <span class="spacer"></span>
+    <a class="btn" id="view" target="_blank" rel="noopener">View live ↗</a>
+  </header>
+  <div class="stage" id="stage"><iframe id="frame" title="Page preview"></iframe><div class="loading" id="loading">Loading…</div></div>
+  <aside class="side">
+    <section>
+      <h2>Changes</h2>
+      <p class="hint" id="changes-text">Click any text on the page to edit it.</p>
+      <div class="changes">
+        <button class="btn btn-primary" type="button" id="save" disabled>Save &amp; publish</button>
+        <button class="btn" type="button" id="discard" disabled>Discard</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </section>
+    <section id="selected" hidden>
+      <h2>Selected</h2>
+      <div id="fields"></div>
+    </section>
+    <section>
+      <h2>Page details</h2>
+      <div class="row"><label for="meta-title">Browser tab title</label><input id="meta-title" type="text"></div>
+      <div class="row"><label for="meta-desc">Search description</label><textarea id="meta-desc" rows="3"></textarea></div>
+    </section>
+    <div class="foot"><span id="who"></span><button type="button" class="linkish" id="signout">Sign out</button></div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const OWNER = 'bradenpate', REPO = 'braden', BRANCH = 'main';
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const TOKEN_KEY = 'bp-admin-token';
+  const $ = id => document.getElementById(id);
+
+  // ---------- Auth ----------
+  let token = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
+
+  async function gh(path, opts = {}) {
+    const res = await fetch(path.startsWith('http') ? path : API + path, {
+      ...opts,
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+    });
+    if (res.status === 401) { signOut('Your token was rejected. Sign in again.'); throw new Error('Unauthorized'); }
+    const data = res.status === 204 ? null : await res.json().catch(() => null);
+    if (!res.ok) { const e = new Error(data?.message || `GitHub error ${res.status}`); e.status = res.status; throw e; }
+    return data;
+  }
+
+  async function checkToken() {
+    const [user, repo] = await Promise.all([gh('https://api.github.com/user'), gh('')]);
+    if (!repo.permissions?.push) throw new Error('This token can read the repo but not write to it. Give it Contents: Read and write.');
+    return user;
+  }
+
+  $('signin').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('signin-error');
+    err.hidden = true;
+    token = $('token').value.trim();
+    try {
+      const user = await checkToken();
+      (($('remember').checked) ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+      $('token').value = '';
+      start(user);
+    } catch (ex) {
+      token = '';
+      err.textContent = ex.status === 404 ? 'That token can’t see bradenpate/braden. Check its repository access.' : ex.message;
+      err.hidden = false;
+    }
+  });
+
+  function signOut(msg) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+    token = '';
+    $('app').hidden = true;
+    $('signin').hidden = false;
+    if (msg) { $('signin-error').textContent = msg; $('signin-error').hidden = false; }
+  }
+  $('signout').addEventListener('click', () => { if (confirmLeave()) signOut(); });
+
+  // ---------- HTML source parser (keeps character offsets so edits splice cleanly) ----------
+  const VOID = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
+  const RAW = new Set(['script', 'style', 'title', 'textarea']);
+  const INLINE = new Set('a abbr b br cite code em i mark q s small span strong sub sup time u'.split(' '));
+  const NO_EDIT = new Set('head script style svg noscript template video audio select textarea iframe'.split(' '));
+  const NO_EDIT_CLASS = /\b(site-bar|site-footer|skip-link|sr-only)\b/;
+  const ATTRS = [['data-title', 'Title'], ['data-caption', 'Caption'], ['data-alt', 'Image description'], ['alt', 'Image description (alt text)']];
+
+  function parse(src) {
+    const lower = src.toLowerCase();
+    const root = { tag: '#root', children: [], attrs: [] };
+    const stack = [root], all = [];
+    let i = 0;
+    const top = () => stack[stack.length - 1];
+    const close = (n, at, end) => { n.closeStart = at; n.closeEnd = end; };
+    while (i < src.length) {
+      const lt = src.indexOf('<', i);
+      const text = src.slice(i, lt < 0 ? src.length : lt);
+      if (text.trim()) top().hasText = true;
+      if (lt < 0) break;
+      if (src.startsWith('<!--', lt)) { const e = src.indexOf('-->', lt + 4); i = e < 0 ? src.length : e + 3; continue; }
+      if (src[lt + 1] === '!' || src[lt + 1] === '?') { const e = src.indexOf('>', lt); i = e < 0 ? src.length : e + 1; continue; }
+      if (src[lt + 1] === '/') {
+        const m = /^<\/([a-zA-Z][\w:-]*)\s*>/.exec(src.slice(lt, lt + 80));
+        if (!m) { i = lt + 1; continue; }
+        const tag = m[1].toLowerCase();
+        let k = stack.length - 1;
+        while (k > 0 && stack[k].tag !== tag) k--;
+        if (k > 0) {
+          for (let j = stack.length - 1; j > k; j--) close(stack[j], lt, lt);
+          close(stack[k], lt, lt + m[0].length);
+          stack.length = k;
+        }
+        i = lt + m[0].length;
+        continue;
+      }
+      const tm = /^<([a-zA-Z][\w:-]*)/.exec(src.slice(lt, lt + 80));
+      if (!tm) { i = lt + 1; continue; }
+      const tag = tm[1].toLowerCase();
+      let j = lt + tm[0].length, selfClose = false;
+      const attrs = [];
+      while (j < src.length) {
+        while (/\s/.test(src[j])) j++;
+        if (src[j] === '>') { j++; break; }
+        if (src[j] === '/' && src[j + 1] === '>') { selfClose = true; j += 2; break; }
+        const ns = j;
+        while (j < src.length && !/[\s=>\/]/.test(src[j])) j++;
+        if (j === ns) { j++; continue; }
+        const a = { name: src.slice(ns, j).toLowerCase(), vStart: -1, vEnd: -1, quote: '' };
+        let k = j;
+        while (/\s/.test(src[k])) k++;
+        if (src[k] === '=') {
+          k++;
+          while (/\s/.test(src[k])) k++;
+          const q = src[k];
+          if (q === '"' || q === "'") { const e = src.indexOf(q, k + 1); a.vStart = k + 1; a.vEnd = e; a.quote = q; j = e + 1; }
+          else { let e = k; while (e < src.length && !/[\s>]/.test(src[e])) e++; a.vStart = k; a.vEnd = e; j = e; }
+        }
+        attrs.push(a);
+      }
+      // Hand-written HTML sometimes leans on implied closes.
+      if ((tag === 'li' && top().tag === 'li') || (tag === 'p' && top().tag === 'p')) { close(top(), lt, lt); stack.pop(); }
+      const node = { tag, start: lt, openEnd: j, attrs, parent: top(), children: [], hasText: false };
+      node.attr = name => attrs.find(a => a.name === name);
+      top().children.push(node);
+      all.push(node);
+      if (VOID.has(tag) || selfClose) { close(node, j, j); i = j; continue; }
+      if (RAW.has(tag)) {
+        let e = lower.indexOf('</' + tag, j);
+        if (e < 0) e = src.length;
+        const end = src.indexOf('>', e);
+        close(node, e, end < 0 ? src.length : end + 1);
+        if (src.slice(j, e).trim()) node.hasText = true;
+        i = node.closeEnd;
+        continue;
+      }
+      stack.push(node);
+      i = j;
+    }
+    for (let k = stack.length - 1; k > 0; k--) close(stack[k], src.length, src.length);
+    return { root, all };
+  }
+
+  const inlineOnly = n => n.children.every(c => INLINE.has(c.tag) && inlineOnly(c));
+  const attrVal = (src, a) => a && a.vStart >= 0 ? src.slice(a.vStart, a.vEnd) : null;
+  const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+  const encAttr = (s, q) => s.replace(/&/g, '&amp;').replace(q === "'" ? /'/g : /"/g, q === "'" ? '&#39;' : '&quot;').replace(/</g, '&lt;');
+  const encText = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function classify(src, tree) {
+    const text = [], attr = [];
+    (function walk(n, blocked) {
+      for (const c of n.children) {
+        const cls = attrVal(src, c.attr('class')) || '';
+        const off = blocked || NO_EDIT.has(c.tag) || NO_EDIT_CLASS.test(cls) || c.attr('aria-hidden');
+        if (!off && ATTRS.some(([k]) => c.attr(k))) attr.push(c);
+        if (!off && c.hasText && inlineOnly(c) && c.tag !== 'title') { text.push(c); continue; }
+        walk(c, off);
+      }
+    })(tree.root, false);
+    return { text, attr };
+  }
+
+  // ---------- Pages ----------
+  const NAMES = { 'index.html': 'Home', 'about.html': 'About', 'looseleaf.html': 'Looseleaf' };
+  const SKIP = new Set(['footer.html', 'next-project.html']);
+  let tree = [];       // repo file listing at load time
+  let page = null;     // { path, src, sha, mirror, nodes, ... }
+
+  async function listPages() {
+    const t = await gh(`/git/trees/${BRANCH}?recursive=1`);
+    tree = t.tree;
+    const pages = tree.filter(f => f.type === 'blob' && /^(work\/)?[^/]+\.html$/.test(f.path) && !SKIP.has(f.path));
+    const KEYS = Object.keys(NAMES);
+    const order = p => (KEYS.includes(p) ? KEYS.indexOf(p) : 9) + p;
+    pages.sort((a, b) => order(a.path).localeCompare(order(b.path)));
+    $('page').innerHTML = pages.map(p => {
+      const name = NAMES[p.path] || 'Work: ' + p.path.replace(/^work\//, '').replace(/\.html$/, '').replace(/-/g, ' ');
+      return `<option value="${p.path}">${name}</option>`;
+    }).join('');
+  }
+
+  const b64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+
+  async function loadPage(path) {
+    $('loading').hidden = false;
+    setStatus('');
+    const f = await gh(`/contents/${path}?ref=${BRANCH}`);
+    const src = b64(f.content);
+    const mirrorEntry = tree.find(t => t.path === 'src/' + path);
+    page = { path, src, sha: f.sha, mirror: mirrorEntry && mirrorEntry.sha === f.sha ? 'src/' + path : null };
+    render();
+    $('view').href = new URL('/' + (path === 'index.html' ? '' : path), location.origin).href;
+    history.replaceState(null, '', '#' + path);
+  }
+
+  // ---------- Preview ----------
+  let doc, original = new Map(), selected = [];
+
+  function render() {
+    const { src } = page;
+    const t = parse(src);
+    const { text, attr } = classify(src, t);
+    page.text = text; page.attrNodes = attr;
+    page.titleNode = t.all.find(n => n.tag === 'title');
+    page.descNode = t.all.find(n => n.tag === 'meta' && attrVal(src, n.attr('name')) === 'description');
+
+    // Build a preview copy: markers on editable tags, scripts removed, a <base> so assets load.
+    const ops = [];
+    text.forEach((n, k) => ops.push({ at: n.openEnd - (src[n.openEnd - 2] === '/' ? 2 : 1), del: 0, ins: ` data-cms="${k}"` }));
+    attr.forEach((n, k) => ops.push({ at: n.openEnd - (src[n.openEnd - 2] === '/' ? 2 : 1), del: 0, ins: ` data-cmsa="${k}"` }));
+    t.all.filter(n => n.tag === 'script').forEach(n => ops.push({ at: n.start, del: n.closeEnd - n.start, ins: '' }));
+    const head = t.all.find(n => n.tag === 'head');
+    const dir = page.path.includes('/') ? page.path.replace(/[^/]+$/, '') : '';
+    const base = new URL('/' + dir, location.origin).href;
+    const inject = `<base href="${base}" target="_blank"><style>
+      [data-cms]{outline:1px dashed transparent;outline-offset:3px;cursor:text;transition:outline-color .15s}
+      [data-cms]:hover{outline-color:#0094FF}
+      [data-cms]:focus{outline:2px solid #0094FF}
+      [data-cms].cms-dirty{outline:2px solid #FF7700}
+      [data-cmsa]{cursor:pointer}
+      [data-cmsa]:hover{outline:1px dashed #0094FF;outline-offset:-1px}
+      [data-cmsa].cms-picked{outline:2px solid #0094FF;outline-offset:-2px}
+      [data-cmsa].cms-dirty{outline:2px solid #FF7700;outline-offset:-2px}
+      a,button{cursor:text}
+    </style>`;
+    if (head) ops.push({ at: head.openEnd, del: 0, ins: inject });
+    ops.sort((a, b) => b.at - a.at);
+    let out = src;
+    for (const o of ops) out = out.slice(0, o.at) + o.ins + out.slice(o.at + o.del);
+
+    const frame = $('frame');
+    frame.onload = () => {
+      doc = frame.contentDocument;
+      original = new Map();
+      doc.querySelectorAll('[data-cms]').forEach(el => {
+        original.set(el.dataset.cms, el.innerHTML);
+        if (el.tagName !== 'BUTTON') { el.contentEditable = 'true'; el.spellcheck = true; }
+      });
+      doc.addEventListener('click', onClick, true);
+      doc.addEventListener('keydown', onKey, true);
+      doc.addEventListener('paste', onPaste, true);
+      doc.addEventListener('input', onInput, true);
+      doc.addEventListener('submit', e => e.preventDefault(), true);
+      $('loading').hidden = true;
+      selectNodes([]);
+      fillMeta();
+      refresh();
+    };
+    frame.srcdoc = out;
+  }
+
+  function onClick(e) {
+    const link = e.target.closest('a, button');
+    if (link) e.preventDefault();
+    const picks = [];
+    for (let el = e.target; el && el !== doc.body; el = el.parentElement) {
+      if (el.dataset.cmsa != null) picks.push({ el, kind: 'attr' });
+      if (el.dataset.cms != null && el.tagName === 'BUTTON') picks.push({ el, kind: 'button' });
+    }
+    selectNodes(picks);
+  }
+
+  function onKey(e) {
+    if (!e.target.closest?.('[data-cms]')) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (e.shiftKey) doc.execCommand('insertLineBreak');
+    } else if ((e.metaKey || e.ctrlKey) && /^[biu]$/i.test(e.key)) e.preventDefault();
+  }
+
+  function onPaste(e) {
+    if (!e.target.closest?.('[data-cms]')) return;
+    e.preventDefault();
+    const t = (e.clipboardData.getData('text/plain') || '').replace(/\s*\n\s*/g, ' ');
+    doc.execCommand('insertText', false, t);
+  }
+
+  function onInput(e) {
+    const el = e.target.closest?.('[data-cms]');
+    if (el) el.classList.toggle('cms-dirty', clean(el) !== original.get(el.dataset.cms));
+    refresh();
+  }
+
+  // Undo the markup contenteditable likes to add on its own.
+  function clean(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('[style]').forEach(n => n.removeAttribute('style'));
+    c.querySelectorAll('font, span:not([class]):not([aria-hidden]):not([id])').forEach(n => n.replaceWith(...n.childNodes));
+    c.normalize();
+    let html = c.innerHTML;
+    if (/^\s*<br>\s*$/.test(html)) html = '';
+    return html;
+  }
+
+  // ---------- Side panel ----------
+  const attrEdits = new Map(); // "k|name" -> value
+
+  function selectNodes(picks) {
+    doc?.querySelectorAll('.cms-picked').forEach(n => n.classList.remove('cms-picked'));
+    selected = picks;
+    const box = $('fields');
+    box.innerHTML = '';
+    picks.forEach(({ el, kind }) => {
+      if (kind === 'attr') el.classList.add('cms-picked');
+      if (kind === 'button') {
+        box.append(field('Button text', el.textContent, v => { el.textContent = v; onInput({ target: el }); }));
+        return;
+      }
+      const n = page.attrNodes[el.dataset.cmsa];
+      ATTRS.forEach(([name, label]) => {
+        const a = n.attr(name);
+        if (!a) return;
+        const key = el.dataset.cmsa + '|' + name;
+        const now = attrEdits.has(key) ? attrEdits.get(key) : decode(attrVal(page.src, a) || '');
+        box.append(field(label, now, v => {
+          const orig = decode(attrVal(page.src, a) || '');
+          v === orig ? attrEdits.delete(key) : attrEdits.set(key, v);
+          el.setAttribute(name, v);
+          el.classList.toggle('cms-dirty', [...attrEdits.keys()].some(k => k.startsWith(el.dataset.cmsa + '|')));
+          refresh();
+        }, name !== 'data-title'));
+      });
+    });
+    $('selected').hidden = !picks.length;
+  }
+
+  let fieldId = 0;
+  function field(label, value, onChange, multi) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const id = 'f' + (++fieldId);
+    row.innerHTML = `<label for="${id}"></label>`;
+    row.firstChild.textContent = label;
+    const input = document.createElement(multi ? 'textarea' : 'input');
+    if (!multi) input.type = 'text';
+    if (multi) input.rows = 3;
+    input.id = id;
+    input.value = value;
+    input.addEventListener('input', () => onChange(input.value));
+    row.append(input);
+    return row;
+  }
+
+  function fillMeta() {
+    const { src, titleNode, descNode } = page;
+    $('meta-title').value = titleNode ? decode(src.slice(titleNode.openEnd, titleNode.closeStart)) : '';
+    $('meta-title').disabled = !titleNode;
+    $('meta-desc').value = descNode ? decode(attrVal(src, descNode.attr('content')) || '') : '';
+    $('meta-desc').disabled = !descNode;
+  }
+  $('meta-title').addEventListener('input', refresh);
+  $('meta-desc').addEventListener('input', refresh);
+
+  // ---------- Building the new file ----------
+  function edits() {
+    const { src } = page, ops = [];
+    doc.querySelectorAll('[data-cms]').forEach(el => {
+      const html = clean(el);
+      if (html === original.get(el.dataset.cms)) return;
+      const n = page.text[el.dataset.cms];
+      ops.push({ start: n.openEnd, end: n.closeStart, text: html, what: 'text' });
+    });
+    attrEdits.forEach((v, key) => {
+      const [k, name] = key.split('|');
+      const a = page.attrNodes[k].attr(name);
+      ops.push({ start: a.vStart, end: a.vEnd, text: encAttr(v, a.quote || '"'), what: name });
+    });
+    const tn = page.titleNode;
+    if (tn && $('meta-title').value !== decode(src.slice(tn.openEnd, tn.closeStart)))
+      ops.push({ start: tn.openEnd, end: tn.closeStart, text: encText($('meta-title').value), what: 'title' });
+    const dn = page.descNode, da = dn?.attr('content');
+    if (da && $('meta-desc').value !== decode(attrVal(src, da) || ''))
+      ops.push({ start: da.vStart, end: da.vEnd, text: encAttr($('meta-desc').value, da.quote || '"'), what: 'description' });
+    return ops;
+  }
+
+  function apply(src, ops) {
+    let out = src;
+    [...ops].sort((a, b) => b.start - a.start).forEach(o => { out = out.slice(0, o.start) + o.text + out.slice(o.end); });
+    return out;
+  }
+
+  function refresh() {
+    if (!doc) return;
+    const n = edits().length;
+    $('save').disabled = $('discard').disabled = !n;
+    $('changes-text').innerHTML = n
+      ? `<span class="count">${n} unsaved ${n === 1 ? 'change' : 'changes'}</span> on this page.`
+      : 'Click any text on the page to edit it. Click an image or a Looseleaf piece to edit its title, caption and alt text.';
+  }
+
+  function setStatus(msg, kind) {
+    const s = $('status');
+    s.className = 'status' + (kind ? ' ' + kind : '');
+    s.innerHTML = msg;
+  }
+
+  const confirmLeave = () => !doc || !edits().length || confirm('You have unsaved changes on this page. Leave without saving?');
+
+  $('discard').addEventListener('click', () => {
+    if (!confirm('Discard your unsaved changes on this page?')) return;
+    attrEdits.clear();
+    render();
+  });
+
+  $('save').addEventListener('click', async () => {
+    const ops = edits();
+    if (!ops.length) return;
+    const btn = $('save');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    setStatus('');
+    try {
+      const content = apply(page.src, ops);
+      const ref = await gh(`/git/ref/heads/${BRANCH}`);
+      const head = ref.object.sha;
+      const commit = await gh(`/git/commits/${head}`);
+      const now = await gh(`/contents/${page.path}?ref=${head}`);
+      if (now.sha !== page.sha) throw Object.assign(new Error('This page changed on GitHub since you opened it. Copy your edits somewhere, reload the page, and try again.'), { conflict: true });
+      const files = [page.path];
+      if (page.mirror) {
+        const m = await gh(`/contents/${page.mirror}?ref=${head}`).catch(() => null);
+        if (m && m.sha === page.sha) files.push(page.mirror);
+      }
+      const newTree = await gh('/git/trees', { method: 'POST', body: JSON.stringify({
+        base_tree: commit.tree.sha,
+        tree: files.map(path => ({ path, mode: '100644', type: 'blob', content }))
+      }) });
+      const name = $('page').selectedOptions[0]?.textContent || page.path;
+      const made = await gh('/git/commits', { method: 'POST', body: JSON.stringify({
+        message: `Edit ${name} text from the site editor`, tree: newTree.sha, parents: [head]
+      }) });
+      await gh(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: made.sha }) });
+      const fresh = await gh(`/contents/${page.path}?ref=${made.sha}`);
+      page.src = content;
+      page.sha = fresh.sha;
+      tree.forEach(t => { if (files.includes(t.path)) t.sha = fresh.sha; });
+      attrEdits.clear();
+      render();
+      setStatus(`Saved. The live site updates in about a minute. <a href="${made.html_url}" target="_blank" rel="noopener">See the commit ↗</a>`, 'ok');
+    } catch (ex) {
+      setStatus(ex.status === 422 || ex.status === 409 ? 'Someone else saved at the same moment. Try Save again.' : ex.message, 'err');
+      refresh();
+    } finally {
+      btn.textContent = 'Save & publish';
+    }
+  });
+
+  // ---------- Wiring ----------
+  $('page').addEventListener('change', e => {
+    if (!confirmLeave()) { e.target.value = page.path; return; }
+    attrEdits.clear();
+    loadPage(e.target.value).catch(ex => setStatus(ex.message, 'err'));
+  });
+
+  document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-size]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('stage').classList.toggle('mobile', b.dataset.size === 'mobile');
+  }));
+
+  addEventListener('beforeunload', e => { if (doc && edits().length) { e.preventDefault(); e.returnValue = ''; } });
+
+  async function start(user) {
+    $('signin').hidden = true;
+    $('app').hidden = false;
+    $('who').textContent = 'Signed in as ' + user.login;
+    try {
+      await listPages();
+      const want = decodeURIComponent(location.hash.slice(1));
+      if ([...$('page').options].some(o => o.value === want)) $('page').value = want;
+      await loadPage($('page').value);
+    } catch (ex) { setStatus(ex.message, 'err'); $('loading').textContent = 'Couldn’t load the page.'; }
+  }
+
+  if (token) checkToken().then(start).catch(() => signOut());
+  else $('signin').hidden = false;
+
+  // Exposed for testing the parser without signing in.
+  window.__cms = { parse, classify, apply };
+})();
+</script>
+</body>
+</html>

@@ -51,8 +51,14 @@ img,video{display:block;max-width:100%}
 .site-links a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 
 /* Footer */
-.site-footer{max-width:var(--page);margin:0 auto;padding:48px var(--gutter) 100px;box-sizing:content-box;font-size:13px;color:var(--muted)}
+.site-footer{max-width:var(--page);margin:0 auto;padding:48px var(--gutter) 100px;box-sizing:content-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:13px;color:var(--muted)}
 .site-footer p{margin:0}
+.site-footer{align-items:center}
+.footer-links{display:flex;gap:4px;margin:0 -8px 0 0;padding:0;list-style:none}
+.footer-links a{display:grid;place-items:center;width:36px;height:36px;color:var(--muted);transition:color .2s}
+.footer-links a:hover,.footer-links a:focus-visible{color:var(--ink)}
+.footer-links svg{display:block}
+@media (max-width:560px){.footer-links{margin:0 0 0 -8px}}
 body.content-page .site-footer{max-width:var(--column)}
 
 /* Shared copy */
@@ -83,14 +89,22 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 .lightbox img{max-width:100%;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);object-fit:contain}
 .lightbox figcaption{max-width:640px;text-align:center;font-size:15px;line-height:1.5}
 .lightbox figcaption strong{color:#fff;font-weight:400}
-.lightbox-close{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;background:#fff;color:var(--ink);font-size:14px;font-weight:400;cursor:pointer}
+.lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:#fff;color:#0f172a;cursor:pointer}
+.lightbox-close svg{width:20px;height:20px}
 .tile-intro{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:28px;background:var(--surface);border:1px solid var(--line);min-height:100%}
 .tile-intro h1{margin:0;font-size:clamp(18px,1.6vw,22px);font-weight:400;line-height:1.35}
 .tile-intro .bio{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
 .tile-status{display:flex;flex-direction:column;justify-content:space-between;padding:28px;background:var(--ink);color:var(--on-ink)}
+.tile-status-top{display:flex;flex-direction:column;gap:14px}
+/* "Open to work": a small live signal above the headline, so the tile doesn't read as another project */
+.tile-status-badge{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.status-dot{position:relative;width:9px;height:9px;border-radius:50%;background:#22c55e}
+.status-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:status-pulse 2s ease-out infinite}
+@keyframes status-pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.8);opacity:0}}
 .tile-status-title{font-size:clamp(19px,1.8vw,24px);font-weight:400;line-height:1.3}
-.tile-status-cta{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:400}
-.tile-status:hover .tile-status-cta{text-decoration:underline;text-underline-offset:4px}
+/* Say hello is a solid button in the tile's reverse colours, like the one on About */
+.tile-status-cta{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;background:var(--on-ink);color:var(--ink);font-size:15px;font-weight:400;transition:gap .2s ease}
+.tile-status:hover .tile-status-cta{gap:16px}
 
 /* Centered reading column: case studies and About */
 .page-content{max-width:var(--column);margin:88px auto 0;padding:0 var(--gutter);box-sizing:content-box;min-width:0}
@@ -172,6 +186,9 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 .about-links .say-hello{gap:10px;padding:0 20px;background:var(--ink);color:var(--on-ink);text-decoration:none;transition:opacity .2s}
 .about-links .say-hello:hover{color:var(--on-ink);opacity:.85}
 .tile-contain .tile-media{object-fit:contain;padding:6%;box-sizing:border-box}
+/* Images with a mostly white background get a hairline inside their edge so they don't melt into the page.
+   Drawn on the frame, not the image, so it stays put while the image zooms on hover. */
+.tile-edge::after,.case-gallery figure.edge::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(15,23,42,.14);pointer-events:none}
 
 /* Light/dark toggle: one quiet square button in the top bar's line style. The sun's rays draw in and
    it swells into a moon as a shadow disc slides across it. Monochrome, so it sits with the type. */
@@ -195,4 +212,100 @@ html.theme-fading .theme-icon *{transition:transform .6s cubic-bezier(.65,0,.25,
 @media(prefers-reduced-motion:reduce){
   .theme-icon *{transition:none}
   html.theme-fading *,html.theme-fading *::before,html.theme-fading *::after{transition:none !important}
+}
+
+/* Dress me up: the header avatar is its own button (the name beside it still goes home). It opens a
+   dresser where visitors build an outfit from the illustration parts; it stays for their visit. */
+.site-brand{display:inline-flex;align-items:center;gap:12px}
+.avatar-button{position:relative;display:block;width:44px;height:44px;flex:0 0 44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.avatar-face,.avatar-face svg{display:block;width:44px;height:44px}
+.avatar-face{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.avatar-button:hover .avatar-face,.avatar-button:focus-visible .avatar-face{transform:rotate(-8deg) scale(1.06)}
+.avatar-button:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+/* The avatar's tool bar: home, dress me up, shuffle. Slides out under the avatar on hover/focus, or when tapped. */
+.avatar-wrap{position:relative}
+.avatar-menu{position:absolute;left:-6px;top:calc(100% + 8px);z-index:20;display:flex;gap:2px;padding:4px;background:var(--ink);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease,visibility 0s .18s}
+.avatar-menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.avatar-menu::after{content:"";position:absolute;left:18px;top:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.avatar-wrap:hover .avatar-menu,.avatar-wrap:has(:focus-visible) .avatar-menu,.avatar-wrap.is-open .avatar-menu{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease}
+.avatar-tool{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none;color:var(--on-ink);cursor:pointer;transition:background .15s}
+.avatar-tool svg{width:20px;height:20px}
+.avatar-tool:hover{background:color-mix(in srgb,var(--on-ink) 18%,transparent)}
+.avatar-tool:focus-visible{outline:2px solid var(--on-ink);outline-offset:-4px}
+.avatar-tool[data-tool=shuffle]:active svg{transform:rotate(180deg);transition:transform .3s}
+.avatar-face.is-wiggle{animation:avatar-wiggle .55s ease-in-out}
+@keyframes avatar-wiggle{20%{transform:rotate(-12deg) scale(1.06)}45%{transform:rotate(9deg) scale(1.06)}70%{transform:rotate(-5deg)}90%{transform:rotate(2deg)}}
+
+/* Dress me up: a little character-creator screen in the spirit of old PC games. You stand in the middle on a
+   floor shadow, arrows cycle the open tab, and the tray along the bottom holds the items themselves.
+   Chunky ink borders, a hard drop shadow and bevelled buttons that press in; DM Mono and square corners. */
+.dressup{--bevel-hi:rgba(255,255,255,.9);--bevel-lo:rgba(15,23,42,.16);--slot:#f1f5f9;--slot-on:var(--select);width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:3px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:10px 10px 0 rgba(15,23,42,.35);overflow:auto}
+:root[data-theme=dark] .dressup{--bevel-hi:rgba(255,255,255,.12);--bevel-lo:rgba(0,0,0,.45);--slot:#cbd5e1;--slot-on:#93b4ec;box-shadow:10px 10px 0 rgba(0,0,0,.55)}
+.dressup::backdrop{background:rgba(15,23,42,.6)}
+.dressup[open]{animation:dressup-in .3s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dressup-in{from{opacity:0;transform:scale(.96) translateY(10px)}}
+
+.dressup-titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 18px;background:var(--ink);color:var(--on-ink)}
+.dressup-titlebar h2{margin:0;font-size:14px;font-weight:400;letter-spacing:.1em;text-transform:uppercase}
+.dressup-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:2px solid currentColor;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+.dressup-close:hover{background:var(--on-ink);color:var(--ink)}
+
+/* The stage: you, on a floor shadow, between two arrows, with a name plate */
+.dressup-stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:26px 24px 18px;background:radial-gradient(ellipse 46% 52% at 50% 44%,var(--surface) 0 45%,transparent 80%),repeating-linear-gradient(45deg,var(--wash) 0 10px,var(--surface) 10px 20px)}
+.dressup-figure{position:relative;justify-self:center;width:min(230px,50vw);padding-bottom:16px}
+.dressup-preview{position:relative;z-index:1;aspect-ratio:1;animation:dressup-bob 2.8s ease-in-out infinite}
+.dressup-preview svg{display:block;width:100%;height:100%}
+.dressup-preview.is-pop svg{animation:dressup-pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dressup-bob{50%{transform:translateY(-6px)}}
+@keyframes dressup-pop{from{transform:scale(.9) rotate(-4deg)}}
+.dressup-floor{position:absolute;left:20%;right:20%;bottom:0;height:14px;border-radius:50%;background:rgba(15,23,42,.2);animation:dressup-shadow 2.8s ease-in-out infinite}
+:root[data-theme=dark] .dressup-floor{background:rgba(0,0,0,.55)}
+@keyframes dressup-shadow{50%{transform:scaleX(.84);opacity:.65}}
+.dressup-plate{grid-column:1/-1;justify-self:center;min-width:160px;margin:6px 0 0;padding:6px 14px;border:2px solid var(--ink);background:var(--surface);font-size:13px;letter-spacing:.1em;text-align:center;text-transform:uppercase;box-shadow:3px 3px 0 var(--ink)}
+
+/* Bevelled controls: arrows, tabs, tray items and the action buttons */
+.dressup-arrow,.dressup-tab,.dressup-item,.dressup-action{border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;box-shadow:inset 3px 3px 0 var(--bevel-hi),inset -3px -3px 0 var(--bevel-lo)}
+.dressup-arrow{display:grid;place-items:center;width:48px;height:48px;padding:0;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.dressup-arrow svg{width:16px;height:16px}
+.dressup-arrow:hover{transform:scale(1.1)}
+.dressup-arrow:active,.dressup-item:active,.dressup-action:active{box-shadow:inset -3px -3px 0 var(--bevel-hi),inset 3px 3px 0 var(--bevel-lo);transform:translateY(1px)}
+
+/* Tabs sit on the tray like folder tabs */
+.dressup-tabs{display:flex;gap:6px;padding:14px 18px 0;border-top:3px solid var(--ink);background:var(--wash)}
+.dressup-tab{position:relative;z-index:1;margin-bottom:-2px;min-height:36px;padding:0 14px;border-bottom:0;background:var(--wash);color:var(--muted);font-size:13px;box-shadow:inset 3px 3px 0 var(--bevel-hi)}
+.dressup-tab:hover{color:var(--ink)}
+.dressup-tab[aria-selected=true]{background:var(--surface);color:var(--ink);padding-bottom:2px}
+.dressup-tab[hidden]{display:none}
+.dressup-tray{padding:16px 18px 18px;border-top:2px solid var(--ink);background:var(--surface)}
+.dressup-panel[hidden]{display:none}
+.dressup-items{position:relative;display:flex;gap:10px;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin}
+.dressup-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:76px;padding:6px 6px 7px;font-size:10px;line-height:1.15;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.dressup-icon{display:grid;place-items:center;height:46px;padding:4px;background:var(--slot);box-shadow:inset 2px 2px 0 var(--bevel-lo)}
+.dressup-icon svg{display:block;width:100%;height:100%}
+.dressup-item-label{min-height:2.3em;display:grid;place-items:center;text-align:center}
+.dressup-item:hover{transform:translateY(-3px)}
+.dressup-item:hover .dressup-icon svg{animation:avatar-wiggle .55s ease-in-out}
+.dressup-item[aria-pressed=true]{background:var(--wash);box-shadow:inset -3px -3px 0 var(--bevel-hi),inset 3px 3px 0 var(--bevel-lo)}
+.dressup-item[aria-pressed=true] .dressup-icon{background:var(--slot-on)}
+.dressup-swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.dressup-swatches[hidden]{display:none}
+.dressup-swatch{width:28px;height:28px;padding:0;border:2px solid var(--ink);background:var(--swatch);cursor:pointer;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -2px 0 rgba(0,0,0,.22);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.dressup-swatch:hover{transform:translateY(-3px)}
+.dressup-swatch[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px;transform:translateY(-3px)}
+
+.dressup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 18px;border-top:3px solid var(--ink);background:var(--wash)}
+.dressup-action{min-height:40px;padding:0 14px;font-size:13px}
+.dressup-done{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--on-ink);box-shadow:inset 3px 3px 0 rgba(255,255,255,.25),inset -3px -3px 0 rgba(0,0,0,.35)}
+@media(max-width:560px){
+  .dressup-stage{padding:18px 10px 14px;gap:6px}
+  .dressup-arrow{width:40px;height:40px}
+  .dressup-tabs{padding:12px 12px 0;overflow-x:auto}
+  .dressup-tab{padding:0 10px;flex:0 0 auto}
+  .dressup-tray{padding:12px}
+  .dressup-actions{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .avatar-face,.avatar-menu,.dressup-arrow,.dressup-item,.dressup-swatch{transition:none}
+  .status-dot::after{animation:none}
+  .avatar-face.is-wiggle,.dressup[open],.dressup-preview,.dressup-floor,.dressup-preview.is-pop svg,.dressup-item:hover .dressup-icon svg{animation:none}
 }

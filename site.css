@@ -155,6 +155,15 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 .interests-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px;margin-top:8px;font-size:15px;line-height:1.45;color:var(--soft)}
 .about-interest h3{margin:0 0 8px;font-size:15px;color:var(--ink)}
 .characters{margin-top:64px;width:100%}
+/* On phones the one-line strip leaves each face about 30px wide, so it splits into two rows (4 over 3), cut from
+   the same SVG. Faces are 379 wide on a 679 pitch in a 4467-wide drawing: faces 1-4 span 0-2430, 5-7 span 2716-4467. */
+.characters-rows{display:none}
+@media(max-width:560px){
+  .characters{display:none}
+  .characters-rows{display:grid;justify-items:center;gap:20px;margin-top:56px}
+  .characters-rows span{display:block;width:100%;aspect-ratio:2430/393;background:url(./images/about/characters.svg) 0 0/183.83% auto no-repeat}
+  .characters-rows span+span{width:72.06%;aspect-ratio:1751/393;background-position:100% 0;background-size:255.11% auto}
+}
 
 /* Responsive */
 @media(max-width:1000px){
@@ -163,6 +172,13 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
   /* With two columns the tall pieces sit side by side, so no 4:3 tile shares their rows to give them height.
      Size them from their own 3:4 ratio instead, or they collapse to a sliver. */
   .tile-tall{grid-row:auto;aspect-ratio:3/4}
+}
+/* Two columns: the homepage has an odd number of tiles, which left the last one alone. The status tile becomes a
+   full-width banner instead, and dense packing pulls the next project up beside the one before it. */
+@media(min-width:561px) and (max-width:1000px){
+  .board{grid-auto-flow:row dense}
+  .tile-status{grid-column:1/-1;aspect-ratio:auto;flex-direction:row;align-items:flex-end;gap:24px}
+  .tile-status-cta{flex:0 0 auto}
 }
 @media(max-width:700px){
   .site-bar{padding-top:20px}

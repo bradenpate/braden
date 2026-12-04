@@ -28,7 +28,9 @@
 :root[data-theme=dark]{--ink:#f1f5f9;--body:#cbd5e1;--muted:#94a3b8;--line:#1e293b;--wash:#162033;--bg:#0b1120;--surface:#0f172a;--on-ink:#0b1120;--soft:#a5b4c8;--focus:#93b4ec;--select:#2a3d5e;color-scheme:dark}
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:28px}
+/* iPhone Safari enlarges some text on its own when the phone turns sideways, unevenly (the intro's second line
+   came out bigger than the heading above it). Sizes here are deliberate, so keep them as written. */
+html{scroll-behavior:smooth;scroll-padding-top:28px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Mono",ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit}

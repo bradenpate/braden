@@ -91,6 +91,13 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 .lightbox figcaption strong{color:#fff;font-weight:400}
 .lightbox-close{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:#fff;color:#0f172a;cursor:pointer}
 .lightbox-close svg{width:20px;height:20px}
+/* Phones on their side: too short to stack image over caption, so the caption sits beside the image */
+@media(orientation:landscape) and (max-height:560px){
+  .lightbox{padding:16px 76px 16px var(--gutter)}
+  .lightbox figure{flex-direction:row;gap:24px;max-width:100%}
+  .lightbox img{min-width:0;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+  .lightbox figcaption{flex:0 1 240px;text-align:left}
+}
 .tile-intro{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:28px;background:var(--surface);border:1px solid var(--line);min-height:100%}
 .tile-intro h1{margin:0;font-size:clamp(18px,1.6vw,22px);font-weight:400;line-height:1.35}
 .tile-intro .bio{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
@@ -153,6 +160,9 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 @media(max-width:1000px){
   .board{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tile-intro{grid-column:1/-1;aspect-ratio:auto}
+  /* With two columns the tall pieces sit side by side, so no 4:3 tile shares their rows to give them height.
+     Size them from their own 3:4 ratio instead, or they collapse to a sliver. */
+  .tile-tall{grid-row:auto;aspect-ratio:3/4}
 }
 @media(max-width:700px){
   .site-bar{padding-top:20px}

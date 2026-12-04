@@ -107,6 +107,12 @@
     const el = leaves[order[0]];
     viewer.querySelector('.viewer-words').textContent = el.dataset.caption || '';
     cards.forEach(c => { const img = c.el.querySelector('img'); img.alt = c.i === order[0] ? (leaves[c.i].dataset.alt || '') : ''; c.el.setAttribute('aria-hidden', c.i !== order[0]); });
+    cards.forEach(c => {
+      const v = c.el.querySelector('video');
+      if (!v) return;
+      if (c.i === order[0] && !still.matches) v.play().catch(() => {});
+      else v.pause();
+    });
   };
   const swapCaption = () => {
     const bar = viewer.querySelector('.viewer-words');
@@ -130,8 +136,16 @@
     cards = leaves.map((el, i) => {
       const img = el.querySelector('img');
       const card = document.createElement('div');
-      card.className = 'viewer-card' + (el.classList.contains('leaf-contain') ? ' leaf-contain' : '');
+      card.className = 'viewer-card' + (el.classList.contains('leaf-contain') ? ' leaf-contain' : '') + (el.classList.contains('leaf-cutout') ? ' leaf-cutout' : '');
       card.innerHTML = `<img src="${img.currentSrc || img.src}" alt="" width="${img.width}" height="${img.height}">`;
+      // A piece with a video plays it over its still while it's on top of the pile
+      if (el.dataset.video) {
+        const v = document.createElement('video');
+        Object.assign(v, { src: el.dataset.video, muted: true, loop: true, playsInline: true, preload: 'auto' });
+        v.setAttribute('aria-hidden', 'true');
+        v.addEventListener('playing', () => v.classList.add('is-playing'));
+        card.append(v);
+      }
       pile.append(card);
       return { el: card, i, ratio: img.getAttribute('width') / img.getAttribute('height') };
     });

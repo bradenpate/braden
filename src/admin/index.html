@@ -63,6 +63,18 @@
   .count{font-weight:500}
   .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#64748b}
   .linkish{padding:0;border:0;background:none;text-decoration:underline;cursor:pointer;color:#64748b}
+  .order{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .order li{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 6px;border:1px solid #cbd5e1;background:#fff;cursor:grab;user-select:none}
+  .order li.moved{border-color:#FF7700}
+  .order li.dragging{opacity:.35}
+  .order li.drop-before{box-shadow:0 -2px 0 #0094FF}
+  .order li.drop-after{box-shadow:0 2px 0 #0094FF}
+  .order .grip{color:#94a3b8}
+  .order .thumb{width:40px;height:30px;flex:none;object-fit:cover;background:#e2e8f0}
+  .order .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .order button{width:26px;height:26px;padding:0;border:1px solid #cbd5e1;background:#fff;cursor:pointer;flex:none}
+  .order button:hover{background:#f1f1ee}
+  .order button:disabled{opacity:.3;cursor:default}
   @media (max-width:820px){
     .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
     .bar{flex-wrap:wrap;padding:8px 12px}
@@ -108,6 +120,11 @@
         <button class="btn" type="button" id="discard" disabled>Discard</button>
       </div>
       <p class="status" id="status" role="status"></p>
+    </section>
+    <section id="order-box" hidden>
+      <h2>Homepage order</h2>
+      <p class="hint">Drag tiles, or use the arrows, to change their order on the homepage.</p>
+      <ol class="order" id="order"></ol>
     </section>
     <section id="selected" hidden>
       <h2>Selected</h2>
@@ -323,11 +340,13 @@
     page.text = text; page.attrNodes = attr;
     page.titleNode = t.all.find(n => n.tag === 'title');
     page.descNode = t.all.find(n => n.tag === 'meta' && attrVal(src, n.attr('name')) === 'description');
+    findTiles(src, t);
 
     // Build a preview copy: markers on editable tags, scripts removed, a <base> so assets load.
     const ops = [];
     text.forEach((n, k) => ops.push({ at: n.openEnd - (src[n.openEnd - 2] === '/' ? 2 : 1), del: 0, ins: ` data-cms="${k}"` }));
     attr.forEach((n, k) => ops.push({ at: n.openEnd - (src[n.openEnd - 2] === '/' ? 2 : 1), del: 0, ins: ` data-cmsa="${k}"` }));
+    (page.tiles || []).forEach(tile => ops.push({ at: tile.openEnd - 1, del: 0, ins: ` data-cmso="${tile.k}"` }));
     t.all.filter(n => n.tag === 'script').forEach(n => ops.push({ at: n.start, del: n.closeEnd - n.start, ins: '' }));
     const head = t.all.find(n => n.tag === 'head');
     const dir = page.path.includes('/') ? page.path.replace(/[^/]+$/, '') : '';
@@ -364,10 +383,123 @@
       $('loading').hidden = true;
       selectNodes([]);
       fillMeta();
+      const lastTile = page.tiles && doc.querySelector(`[data-cmso="${page.tiles.length - 1}"]`);
+      page.afterTiles = lastTile ? lastTile.nextSibling : null;
+      renderOrder();
       refresh();
     };
     frame.srcdoc = out;
   }
+
+  // ---------- Homepage tile order ----------
+  // Tiles are the a.tile links inside .board. They must sit next to each other
+  // (only whitespace between) so the block can be rewritten in a new order.
+  function findTiles(src, t) {
+    page.tiles = null;
+    const cls = n => attrVal(src, n.attr('class')) || '';
+    const board = t.all.find(n => n.tag === 'div' && /\bboard\b/.test(cls(n)));
+    const nodes = board ? board.children.filter(n => n.tag === 'a' && /\btile\b/.test(cls(n))) : [];
+    if (nodes.length < 2) return;
+    const seps = [];
+    for (let i = 1; i < nodes.length; i++) {
+      const gap = src.slice(nodes[i - 1].closeEnd, nodes[i].start);
+      if (gap.trim()) return;
+      seps.push(gap);
+    }
+    const base = new URL('/' + (page.path.includes('/') ? page.path.replace(/[^/]+$/, '') : ''), location.origin);
+    page.tiles = nodes.map((n, k) => {
+      const inner = src.slice(n.openEnd, n.closeStart);
+      const label = /class="[^"]*\btile-label\b[^"]*"[^>]*>([\s\S]*?)<\/span>/.exec(inner)?.[1]
+        ?? /class="[^"]*\btile-status-badge\b[^"]*"[^>]*>([\s\S]*?)<\/span>\s*<span class="tile-status-title/.exec(inner)?.[1]
+        ?? inner;
+      const img = /<img[^>]*\bsrc="([^"]+)"/.exec(inner)?.[1] || /<video[^>]*\bposter="([^"]+)"/.exec(inner)?.[1];
+      return {
+        k, start: n.start, openEnd: n.openEnd, end: n.closeEnd,
+        label: decode(label.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim() || 'Tile ' + (k + 1),
+        thumb: img ? new URL(decode(img), base).href : ''
+      };
+    });
+    page.seps = seps;
+    page.order = page.tiles.map(x => x.k);
+  }
+
+  const orderChanged = () => !!page.tiles && page.order.some((k, i) => k !== i);
+
+  function renderOrder() {
+    const box = $('order-box'), list = $('order');
+    box.hidden = !page.tiles;
+    list.innerHTML = '';
+    if (!page.tiles) return;
+    page.order.forEach((k, i) => {
+      const tile = page.tiles[k];
+      const li = document.createElement('li');
+      li.draggable = true;
+      li.dataset.i = i;
+      li.classList.toggle('moved', k !== i);
+      li.innerHTML = `<span class="grip" aria-hidden="true">⋮⋮</span><img class="thumb" alt=""><span class="name"></span>
+        <button type="button" data-move="-1">↑</button><button type="button" data-move="1">↓</button>`;
+      if (tile.thumb) li.querySelector('.thumb').src = tile.thumb; else li.querySelector('.thumb').remove();
+      li.querySelector('.name').textContent = tile.label;
+      const [up, down] = li.querySelectorAll('button');
+      up.setAttribute('aria-label', `Move ${tile.label} up`);
+      down.setAttribute('aria-label', `Move ${tile.label} down`);
+      up.disabled = i === 0;
+      down.disabled = i === page.order.length - 1;
+      list.append(li);
+    });
+  }
+
+  function moveTile(from, to) {
+    if (from === to || to < 0 || to >= page.order.length) return;
+    const [k] = page.order.splice(from, 1);
+    page.order.splice(to, 0, k);
+    renderOrder();
+    previewOrder();
+    refresh();
+    $('order').querySelector(`li[data-i="${to}"] button[data-move="${from < to ? 1 : -1}"]:not(:disabled)`)?.focus();
+  }
+
+  function previewOrder() {
+    const first = doc?.querySelector('[data-cmso]');
+    if (!first) return;
+    const board = first.parentElement;
+    page.order.forEach(k => board.insertBefore(doc.querySelector(`[data-cmso="${k}"]`), page.afterTiles));
+  }
+
+  $('order').addEventListener('click', e => {
+    const b = e.target.closest('button[data-move]');
+    if (!b) return;
+    const i = +b.closest('li').dataset.i;
+    moveTile(i, i + +b.dataset.move);
+  });
+
+  let dragFrom = null;
+  const clearDrop = () => $('order').querySelectorAll('.drop-before,.drop-after').forEach(n => n.classList.remove('drop-before', 'drop-after'));
+  $('order').addEventListener('dragstart', e => {
+    const li = e.target.closest('li');
+    dragFrom = +li.dataset.i;
+    li.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', li.dataset.i);
+  });
+  $('order').addEventListener('dragover', e => {
+    const li = e.target.closest('li');
+    if (dragFrom == null || !li) return;
+    e.preventDefault();
+    clearDrop();
+    const r = li.getBoundingClientRect();
+    li.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
+  });
+  $('order').addEventListener('drop', e => {
+    const li = e.target.closest('li');
+    if (dragFrom == null || !li) return;
+    e.preventDefault();
+    let to = +li.dataset.i + (li.classList.contains('drop-after') ? 1 : 0);
+    if (dragFrom < to) to--;
+    clearDrop();
+    moveTile(dragFrom, to);
+  });
+  $('order').addEventListener('dragend', () => { dragFrom = null; clearDrop(); $('order').querySelector('.dragging')?.classList.remove('dragging'); });
 
   function onClick(e) {
     const link = e.target.closest('a, button');
@@ -491,7 +623,22 @@
     const dn = page.descNode, da = dn?.attr('content');
     if (da && $('meta-desc').value !== decode(attrVal(src, da) || ''))
       ops.push({ start: da.vStart, end: da.vEnd, text: encAttr($('meta-desc').value, da.quote || '"'), what: 'description' });
-    return ops;
+    if (!orderChanged()) return Object.assign(ops, { changes: ops.length });
+
+    // Rewrite the whole tile block in the new order. Edits that fall inside a tile
+    // (its label, its image alt) are applied to that tile first so nothing overlaps.
+    const changes = ops.length + 1;
+    const within = (o, t) => o.start >= t.start && o.end <= t.end;
+    const pieces = page.order.map(k => {
+      const t = page.tiles[k];
+      const local = ops.filter(o => within(o, t)).map(o => ({ ...o, start: o.start - t.start, end: o.end - t.start }));
+      return apply(src.slice(t.start, t.end), local);
+    });
+    const rest = ops.filter(o => !page.tiles.some(t => within(o, t)));
+    const first = page.tiles[0], last = page.tiles[page.tiles.length - 1];
+    rest.push({ start: first.start, end: last.end, what: 'order',
+      text: pieces.map((p, i) => (i ? page.seps[i - 1] : '') + p).join('') });
+    return Object.assign(rest, { changes });
   }
 
   function apply(src, ops) {
@@ -502,7 +649,7 @@
 
   function refresh() {
     if (!doc) return;
-    const n = edits().length;
+    const n = edits().changes;
     $('save').disabled = $('discard').disabled = !n;
     $('changes-text').innerHTML = n
       ? `<span class="count">${n} unsaved ${n === 1 ? 'change' : 'changes'}</span> on this page.`
@@ -548,7 +695,10 @@
       }) });
       const name = $('page').selectedOptions[0]?.textContent || page.path;
       const made = await gh('/git/commits', { method: 'POST', body: JSON.stringify({
-        message: `Edit ${name} text from the site editor`, tree: newTree.sha, parents: [head]
+        message: ops.some(o => o.what === 'order')
+          ? (ops.changes > 1 ? `Reorder homepage tiles and edit ${name} text from the site editor` : 'Reorder homepage tiles from the site editor')
+          : `Edit ${name} text from the site editor`,
+        tree: newTree.sha, parents: [head]
       }) });
       await gh(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: made.sha }) });
       const fresh = await gh(`/contents/${page.path}?ref=${made.sha}`);
@@ -596,7 +746,7 @@
   else $('signin').hidden = false;
 
   // Exposed for testing the parser without signing in.
-  window.__cms = { parse, classify, apply };
+  window.__cms = { parse, classify, apply, edits, moveTile, page: () => page };
 })();
 </script>
 </body>

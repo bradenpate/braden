@@ -77,7 +77,7 @@
     const vw = innerWidth, vh = innerHeight, narrow = vw <= 700, short = vh <= 500 && vw > vh;
     // Phones on their side: arrows move to the sides and the caption tightens, so the card can use the height
     const maxW = Math.min(vw - (narrow ? 40 : 200), 980), topSpace = short ? 16 : narrow ? 76 : 72;
-    const maxH = vh - topSpace - (short ? 60 : narrow ? 150 : 132);
+    const maxH = vh - topSpace - (short ? 52 : narrow ? 124 : 108);
     box = { cx: vw / 2, cy: topSpace + maxH / 2, tossX: Math.min(vw * .42, 420) };
     // The top card fills the area. Cards behind it are all about the same size on paper (equal area), so a wide
     // print doesn't dwarf a tall one; each grows to full size as it comes to the top.
@@ -105,9 +105,7 @@
 
   const caption = () => {
     const el = leaves[order[0]];
-    viewer.querySelector('.viewer-title').textContent = el.dataset.title;
-    viewer.querySelector('.viewer-text').textContent = el.dataset.caption || '';
-    viewer.querySelector('.viewer-count').textContent = `${String(order[0] + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    viewer.querySelector('.viewer-words').textContent = el.dataset.caption || '';
     cards.forEach(c => { const img = c.el.querySelector('img'); img.alt = c.i === order[0] ? (leaves[c.i].dataset.alt || '') : ''; c.el.setAttribute('aria-hidden', c.i !== order[0]); });
   };
   const swapCaption = () => {
@@ -126,7 +124,7 @@
     viewer.innerHTML = `<div class="viewer-wash"></div><div class="viewer-pile"></div>
       <button type="button" class="viewer-button viewer-close" aria-label="Close">${icon('M6 6l12 12M18 6 6 18')}</button>
       <div class="viewer-bar"><button type="button" class="viewer-button viewer-prev" aria-label="Previous piece">${icon('M15 5l-7 7 7 7')}</button>
-      <p class="viewer-words" aria-live="polite"><span class="viewer-count"></span><strong class="viewer-title"></strong> <span class="viewer-text"></span></p>
+      <p class="viewer-words" aria-live="polite"></p>
       <button type="button" class="viewer-button viewer-next" aria-label="Next piece">${icon('M9 5l7 7-7 7')}</button></div>`;
     const pile = viewer.querySelector('.viewer-pile');
     cards = leaves.map((el, i) => {

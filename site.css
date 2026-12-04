@@ -314,6 +314,19 @@ html.theme-fading .theme-icon *{transition:transform .6s cubic-bezier(.65,0,.25,
   .dressup-tray{padding:12px}
   .dressup-actions{padding:12px}
 }
+/* Phones on their side: too short to stack the stage over the tray, so they sit side by side */
+@media(orientation:landscape) and (max-height:560px){
+  .dressup{width:min(900px,calc(100% - 24px))}
+  .dressup[open]{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+  .dressup-titlebar{grid-column:1/-1}
+  .dressup-stage{grid-row:2/5;align-content:center;padding:12px 10px;gap:6px;border-right:3px solid var(--ink)}
+  .dressup-figure{width:min(200px,calc(100dvh - 210px))}
+  .dressup-arrow{width:40px;height:40px}
+  .dressup-tabs{grid-column:2;padding:12px 12px 0;border-top:0;overflow-x:auto}
+  .dressup-tab{padding:0 10px;flex:0 0 auto}
+  .dressup-tray{grid-column:2;padding:12px;overflow:auto}
+  .dressup-actions{grid-column:2;padding:10px 12px}
+}
 @media(prefers-reduced-motion:reduce){
   .avatar-face,.avatar-menu,.dressup-arrow,.dressup-item,.dressup-swatch{transition:none}
   .status-dot::after{animation:none}

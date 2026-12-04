@@ -1,4 +1,4 @@
-// Looseleaf, exploration: prints in a scattered grid that settle into place as they scroll into view, and can
+// Looseleaf: prints in a scattered grid that settle into place as they scroll into view, and can
 // be nudged around with a mouse. Opening one gathers every print into a pile behind it; the arrows then swap
 // cards like a physical stack: the top card is flicked aside and tucked under, or the bottom one pulled on top.
 (() => {

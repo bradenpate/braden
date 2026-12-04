@@ -1,13 +1,13 @@
-/* Looseleaf, exploration: the pieces as loose matted prints on grid paper, in a scattered grid that grows with
+/* Looseleaf: the pieces as loose matted prints on grid paper, in a scattered grid that grows with
    the collection. Prints settle into place as they scroll into view, and can be nudged around with a mouse. */
 
 /* Grid paper behind the whole page: faint blue lines on the page colour, a stronger line every fourth square */
-body.leaf-v2{--paper:#f6f5f1;--grid:rgba(59,130,246,.09);--grid-major:rgba(59,130,246,.15);
+body.looseleaf{--paper:#f6f5f1;--grid:rgba(59,130,246,.09);--grid-major:rgba(59,130,246,.15);
   background-color:var(--bg);
   background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
     linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:96px 96px,96px 96px,24px 24px,24px 24px;background-position:-1px -1px}
-:root[data-theme=dark] body.leaf-v2{--paper:#e9e8e3;--grid:rgba(120,165,245,.07);--grid-major:rgba(120,165,245,.13)}
+:root[data-theme=dark] body.looseleaf{--paper:#e9e8e3;--grid:rgba(120,165,245,.07);--grid-major:rgba(120,165,245,.13)}
 
 .leaf-page{max-width:var(--page);margin:32px auto 0;padding:0 var(--gutter);box-sizing:content-box}
 .leaf-head{margin-bottom:8px}
@@ -55,7 +55,7 @@ body.leaf-v2{--paper:#f6f5f1;--grid:rgba(59,130,246,.09);--grid-major:rgba(59,13
 
 /* The pile viewer. The page fades under a wash of its own colour (no dark lightbox); the prints themselves fly in
    and pile up in the middle, top card first, with the caption and arrows in a bar underneath. */
-html:has(body.leaf-v2){scrollbar-gutter:stable}
+html:has(body.looseleaf){scrollbar-gutter:stable}
 html.is-viewing{overflow:hidden}
 .desk.is-viewing .leaf{visibility:hidden}
 .viewer{position:fixed;inset:0;z-index:50}

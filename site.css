@@ -128,6 +128,8 @@ a.tile:hover .tile-media,.tile-piece:hover .tile-media{transform:scale(1.025)}
 .case-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .case-gallery figure{position:relative;margin:0;min-width:0;overflow:hidden;border-radius:var(--radius);background:var(--wash)}
 .case-gallery .full{grid-column:1/-1}
+/* Bare: for transparent images that draw their own outlines, like card mockups, so no wash shows behind them */
+.case-gallery figure.bare{background:none}
 .case-gallery img,.case-gallery video{width:100%;height:auto}
 .case-gallery video{background:var(--wash)}
 .page-heading + .case-gallery{margin-top:-24px}

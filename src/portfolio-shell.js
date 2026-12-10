@@ -9,7 +9,12 @@
       else e.target.pause();
     }), { threshold: .1 });
     videos.forEach(v => observer.observe(v));
-    reduced.addEventListener('change', () => videos.forEach(v => { if (reduced.matches) v.pause(); }));
+    // Silent loops have no controls since they play on their own. With reduced motion they don't autoplay,
+    // so the controls come back to let people start them by choice.
+    const silent = videos.filter(v => v.matches('[data-motion-preview]:not([controls])'));
+    const syncControls = () => silent.forEach(v => { v.controls = reduced.matches; });
+    syncControls();
+    reduced.addEventListener('change', () => { syncControls(); videos.forEach(v => { if (reduced.matches) v.pause(); }); });
   }
 })();
 
